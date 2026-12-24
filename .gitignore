@@ -1,0 +1,13 @@
+# Everything is ignored except the files listed here,
+# so keys, downloads and course data cannot be committed by accident.
+*
+!.gitignore
+!.github/
+!.github/workflows/
+!.github/workflows/tests.yml
+!LICENSE
+!README.md
+!moodle_mcp.py
+!pyproject.toml
+!tests/
+!tests/test_moodle_mcp.py

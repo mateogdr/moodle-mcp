@@ -1,0 +1,26 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "moodle-mcp"
+dynamic = ["version"]
+description = "Read-only MCP server for any Moodle site: courses, deadlines, grades and files"
+readme = "README.md"
+requires-python = ">=3.9"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [{ name = "Mateo Garrido" }]
+dependencies = ["keyring>=24"]
+
+[project.urls]
+Repository = "https://github.com/mateogdr/moodle-mcp"
+
+[project.scripts]
+moodle-mcp = "moodle_mcp:main"
+
+[tool.setuptools]
+py-modules = ["moodle_mcp"]
+
+[tool.setuptools.dynamic]
+version = { attr = "moodle_mcp.__version__" }
