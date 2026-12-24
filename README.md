@@ -62,7 +62,7 @@ Course content is written by other people and could contain text aimed at manipu
 
 ## How to run
 
-Requirements: Python 3.9 or later and [uv](https://docs.astral.sh/uv/) (or `pipx`, with the same arguments).
+Requirements: Python 3.10 or later and [uv](https://docs.astral.sh/uv/) (or `pipx`, with the same arguments).
 
 1. Install it:
    ```bash

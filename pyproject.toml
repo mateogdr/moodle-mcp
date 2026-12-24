@@ -7,7 +7,7 @@ name = "moodle-mcp"
 dynamic = ["version"]
 description = "Read-only MCP server for any Moodle site: courses, deadlines, grades and files"
 readme = "README.md"
-requires-python = ">=3.9"
+requires-python = ">=3.10"
 license = "MIT"
 license-files = ["LICENSE"]
 authors = [{ name = "Mateo Garrido" }]
