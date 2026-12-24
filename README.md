@@ -22,7 +22,7 @@ It is a single Python file with one dependency, [`keyring`](https://github.com/j
 
 ## Before you use it
 
-**1. Your university must allow it.** The server needs the web services used by the official Moodle mobile app, and only the site administrator can enable them. If the [Moodle app](https://moodle.com/solutions/moodle-app/) works with your account, they are enabled. That does not mean your university approves of third-party tools, so check its terms of use.
+**1. Your university must allow it.** The server needs the web services used by the official Moodle mobile app, and only the site administrator can enable them. If the [Moodle app](https://download.moodle.org/mobile) works with your account, they are enabled. That does not mean your university approves of third-party tools, so check its terms of use.
 
 **2. Follow the AI rules of each course.** This tool only reads, but what you do with the result is your responsibility. Some courses forbid AI in assignments.
 
