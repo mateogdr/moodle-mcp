@@ -10,7 +10,7 @@ import urllib.error
 import urllib.parse
 import urllib.request
 
-__version__ = "1.0.1"
+__version__ = "1.0.2"
 
 SERVICE = "moodle-mcp"  # name of the entries in the system credential store
 MAX_BYTES = 200 * 1024 * 1024
@@ -126,7 +126,8 @@ def api(function, **params):
 # --- Helpers -------------------------------------------------------------------------------
 
 _ATTRIBUTE = re.compile(r"""([^\s=>"'/]+)(?:\s*=\s*("[^"]*"|'[^']*'|[^\s"'>]+))?""")
-_HIDING_STYLE = re.compile(r"display:none|visibility:(?:hidden|collapse)|(?:font-size|opacity):0*\.?0*(?![\d.])")
+_HIDING_STYLE = re.compile(r"display:none|visibility:(?:hidden|collapse)|"
+                           r"(?:font-size|opacity):(?:0+\.?0*|\.0+)(?![\d.])")
 _VOID = {"area", "base", "br", "col", "embed", "hr", "img", "input", "link", "meta", "source", "track", "wbr"}
 HIDDEN = "[hidden text removed]"
 
@@ -160,7 +161,7 @@ def plain(s):
         nonlocal marked
         if hidden is None:
             out.append(html.unescape(t))
-        elif t.strip() and not marked:
+        elif not marked and re.search(r"\w", html.unescape(t)):
             out.append(HIDDEN)
             marked = True
 

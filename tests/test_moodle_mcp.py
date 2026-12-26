@@ -167,6 +167,7 @@ class Tools(Base):
     def test_plain_removes_hidden_text(self):
         for bad in ('<span style="display:none">X</span>', "<div STYLE='color:red; Display : None'><p>X</p>X</div>",
                     "<p hidden>X</p>", "<p hidden>X<p>", '<i style="font-size:0px">X</i>', "<b style=opacity:0>X</b>",
+                    '<b style="opacity:0.0">X</b>', '<b style="font-size:.0em">X</b>',
                     '<b style="visibility&#58;hidden">X</b>', "<div hidden><div>X</div>X</div>",
                     "<template>X</template>"):
             self.assertEqual(m.plain("a" + bad + "b").replace("\n", ""), "a" + m.HIDDEN + "b", bad)
@@ -174,7 +175,10 @@ class Tools(Base):
 
     def test_plain_keeps_visible_text(self):
         for good in ('<span aria-hidden="true">X</span>', '<span title="hidden">X</span>', '<b style="opacity:0.5">X</b>',
-                     '<b style="font-size:0.9em">X</b>', '<b style="display:block">X</b>', "<input hidden>X"):
+                     '<b style="font-size:0.9em">X</b>', '<b style="font-size: small;">X</b>',
+                     '<b style="font-size: x-large">X</b>', '<b style="font-size:10px">X</b>',
+                     '<b style="font-size:.9em">X</b>', '<b style="opacity:var(--o)">X</b>',
+                     '<b style="display:block">X</b>', "<input hidden>X", "<i hidden>&nbsp;\u200b</i>X"):
             self.assertEqual(m.plain(good), "X", good)
         self.assertEqual(m.plain("if a < b and b > c"), "if a < b and b > c")
         self.assertEqual(m.plain(None), "")
