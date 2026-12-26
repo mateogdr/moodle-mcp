@@ -48,6 +48,8 @@ If the page or the service is missing, sign in once with the official mobile app
 - Do not share it, not even with classmates. Each person uses their own.
 - **If it leaks, reset it at once** in Preferences → Security keys. Deleting the message or the commit is not enough.
 
+**On macOS**, the Keychain gives access to the Python program that saved the key, not only to moodle-mcp. Other scripts run with that same Python could read it without a prompt. Installing with `uv tool` or `pipx` may not prevent this, so only run code you trust. See the [keyring notes](https://github.com/jaraco/keyring#security-considerations).
+
 What the server does to protect it:
 
 | Risk | Protection |
@@ -58,7 +60,7 @@ What the server does to protect it:
 | Changes in your account | Only the 12 Moodle functions listed in `ALLOWED` can be called, and none submits or edits |
 | Downloads outside their folder | File names are cleaned, and existing files are never overwritten |
 
-Course content is written by other people and could contain text aimed at manipulating an AI assistant. The server tells the client to treat it as data, but that is not a guarantee: review what your assistant proposes, especially if it also has access to your email or files. Downloaded files are not scanned, so open them with the same care as any other download.
+Course content is written by other people and could contain text aimed at manipulating an AI assistant. The server removes text hidden with common HTML tricks, leaving `[hidden text removed]` in its place, and tells the client to treat the rest as data. That is not a guarantee, because text can be disguised in other ways: review what your assistant proposes, especially if it also has access to your email or files. Downloaded files are not scanned, so open them with the same care as any other download.
 
 ## How to run
 
@@ -112,6 +114,10 @@ Designed for any Moodle site with mobile web services enabled. So far it has bee
 - `announcements` only reads the announcements forum, not the other forums.
 - Some sites disable part of the functions; `moodle-mcp check` tells you which.
 - Quizzes and private messages are not included.
+
+## Report a security problem
+
+Use [private reporting](https://github.com/mateogdr/moodle-mcp/security/advisories/new) instead of a public issue. Never include your key.
 
 ## Tests
 

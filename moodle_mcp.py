@@ -10,7 +10,7 @@ import urllib.error
 import urllib.parse
 import urllib.request
 
-__version__ = "1.0.0"
+__version__ = "1.0.1"
 
 SERVICE = "moodle-mcp"  # name of the entries in the system credential store
 MAX_BYTES = 200 * 1024 * 1024
@@ -125,12 +125,97 @@ def api(function, **params):
 
 # --- Helpers -------------------------------------------------------------------------------
 
+_ATTRIBUTE = re.compile(r"""([^\s=>"'/]+)(?:\s*=\s*("[^"]*"|'[^']*'|[^\s"'>]+))?""")
+_HIDING_STYLE = re.compile(r"display:none|visibility:(?:hidden|collapse)|(?:font-size|opacity):0*\.?0*(?![\d.])")
+_VOID = {"area", "base", "br", "col", "embed", "hr", "img", "input", "link", "meta", "source", "track", "wbr"}
+HIDDEN = "[hidden text removed]"
+
+
+def _is_hidden(tag, attributes):
+    if tag in ("template", "noscript"):
+        return True
+    for name, value in _ATTRIBUTE.findall(attributes):
+        name = name.lower()
+        if name == "hidden":
+            return True
+        if name == "style":
+            style = re.sub(r"\s", "", html.unescape(value.strip("\"'")).lower())
+            if _HIDING_STYLE.search(style):
+                return True
+    return False
+
+
 def plain(s):
-    """HTML to plain text."""
-    s = re.sub(r"(?is)<(script|style).*?</\1>", "", s or "")
-    s = re.sub(r"(?i)<br\s*/?>|</(p|div|li|tr|h\d)>", "\n", s)
-    s = html.unescape(re.sub(r"<[^>]+>", "", s))
-    return re.sub(r"\n\s*\n+", "\n\n", s).strip()
+    """HTML to plain text, without the text that a browser would not show.
+
+    Course pages are written by other people, so it reads the text once from start to end: a
+    malformed page cannot make it slow.
+    """
+    s = s or ""
+    out, stack, count, pos = [], [], {}, 0  # stack: open elements; count: how many of each
+    hidden = None  # depth of the hidden element we are inside of
+    marked = False
+
+    def text(t):
+        nonlocal marked
+        if hidden is None:
+            out.append(html.unescape(t))
+        elif t.strip() and not marked:
+            out.append(HIDDEN)
+            marked = True
+
+    def close():
+        nonlocal hidden
+        count[stack.pop()] -= 1
+        if hidden is not None and len(stack) < hidden:
+            hidden = None
+
+    while pos < len(s):
+        start = s.find("<", pos)
+        if start < 0:
+            text(s[pos:])
+            break
+        text(s[pos:start])
+        if s.startswith("<!--", start):
+            end = s.find("-->", start + 4)
+            if end < 0:
+                break
+            pos = end + 3
+            continue
+        if not re.match(r"[a-zA-Z/!?]", s[start + 1:start + 2]):  # a plain "<", as in "a < b"
+            text("<")
+            pos = start + 1
+            continue
+        end = s.find(">", start)
+        if end < 0:
+            text(s[start:])
+            break
+        pos = end + 1
+        name = re.match(r"/?([a-zA-Z][^\s/>]*)", s[start + 1:end])
+        if not name:
+            continue
+        tag, closing = name.group(1).lower(), s[start + 1] == "/"
+        if hidden is None and (tag == "br" or closing and re.fullmatch(r"p|div|li|tr|h\d", tag)):
+            out.append("\n")
+        if closing:
+            if count.get(tag):
+                while stack[-1] != tag:
+                    close()
+                close()
+        elif tag in ("script", "style"):
+            found = re.compile("</" + tag, re.I).search(s, pos)
+            if not found:
+                break
+            pos = found.start()
+        elif tag not in _VOID:
+            if tag in ("p", "li") and stack and stack[-1] == tag:  # their closing tag is optional
+                close()
+            stack.append(tag)
+            count[tag] = count.get(tag, 0) + 1
+            if hidden is None and _is_hidden(tag, s[start + 1 + name.end():end]):
+                hidden, marked = len(stack), False
+    result = re.sub("[\U000e0000-\U000e007f]", "", "".join(out))  # invisible characters
+    return re.sub(r"\n\s*\n+", "\n\n", result).strip()
 
 
 def when(t):

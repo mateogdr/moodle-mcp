@@ -6,6 +6,7 @@ import os
 import sys
 import tempfile
 import threading
+import time
 import unittest
 from unittest import mock
 
@@ -162,6 +163,29 @@ class Tools(Base):
 
     def test_plain_drops_scripts(self):
         self.assertEqual(m.plain("<script>x()</script><p>Hi</p><br>there"), "Hi\n\nthere")
+
+    def test_plain_removes_hidden_text(self):
+        for bad in ('<span style="display:none">X</span>', "<div STYLE='color:red; Display : None'><p>X</p>X</div>",
+                    "<p hidden>X</p>", "<p hidden>X<p>", '<i style="font-size:0px">X</i>', "<b style=opacity:0>X</b>",
+                    '<b style="visibility&#58;hidden">X</b>', "<div hidden><div>X</div>X</div>",
+                    "<template>X</template>"):
+            self.assertEqual(m.plain("a" + bad + "b").replace("\n", ""), "a" + m.HIDDEN + "b", bad)
+        self.assertEqual(m.plain("a<!-- X > X -->b" + "".join(chr(0xE0000 + ord(c)) for c in "X")), "ab")
+
+    def test_plain_keeps_visible_text(self):
+        for good in ('<span aria-hidden="true">X</span>', '<span title="hidden">X</span>', '<b style="opacity:0.5">X</b>',
+                     '<b style="font-size:0.9em">X</b>', '<b style="display:block">X</b>', "<input hidden>X"):
+            self.assertEqual(m.plain(good), "X", good)
+        self.assertEqual(m.plain("if a < b and b > c"), "if a < b and b > c")
+        self.assertEqual(m.plain(None), "")
+
+    def test_plain_is_fast_with_malformed_pages(self):
+        start = time.monotonic()
+        for piece in ("<script>", "<style>", "<", "<a", "<!--", "<div>", "</p>", "<div hidden>", "<p><b></i>", "\n ",
+                      "<a b='", '<a style="', "&", "<i hidden>x</i>"):
+            m.plain(piece * 50000)
+            m.plain("<a " + piece.replace(">", "") * 50000 + ">")
+        self.assertLess(time.monotonic() - start, 30)
 
     def test_site_that_is_not_a_web_service(self):
         with mock.patch.object(m, "_post", return_value=(b"<html>", "")):
